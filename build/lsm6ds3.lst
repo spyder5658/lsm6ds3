@@ -1,0 +1,1470 @@
+ARM GAS  /tmp/ccqgYQKh.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.eabi_attribute 27, 1
+   3              		.eabi_attribute 28, 1
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"lsm6ds3.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.section	.text.LSM6DS3_ReadAccel_X,"ax",%progbits
+  18              		.align	1
+  19              		.arch armv7e-m
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  23              		.fpu fpv4-sp-d16
+  25              	LSM6DS3_ReadAccel_X:
+  26              	.LFB141:
+  27              		.file 1 "Core/Src/lsm6ds3.c"
+   1:Core/Src/lsm6ds3.c **** #include "lsm6ds3.h"
+   2:Core/Src/lsm6ds3.c **** #include "stm32f4xx_hal.h"
+   3:Core/Src/lsm6ds3.c **** #include <inttypes.h>
+   4:Core/Src/lsm6ds3.c **** 
+   5:Core/Src/lsm6ds3.c **** extern I2C_HandleTypeDef hi2c1;
+   6:Core/Src/lsm6ds3.c **** 
+   7:Core/Src/lsm6ds3.c **** static float LSM6DS3_ReadAccel_X(void);
+   8:Core/Src/lsm6ds3.c **** static float LSM6DS3_ReadAccel_Y(void);
+   9:Core/Src/lsm6ds3.c **** static float LSM6DS3_ReadAccel_Z(void);
+  10:Core/Src/lsm6ds3.c **** 
+  11:Core/Src/lsm6ds3.c **** static float LSM6DS3_ReadGyro_X();
+  12:Core/Src/lsm6ds3.c **** static float LSM6DS3_ReadGyro_Y();
+  13:Core/Src/lsm6ds3.c **** static float LSM6DS3_ReadGyro_Z();
+  14:Core/Src/lsm6ds3.c **** 
+  15:Core/Src/lsm6ds3.c **** 
+  16:Core/Src/lsm6ds3.c **** bool lsm6ds3_get_temperature(float *t)
+  17:Core/Src/lsm6ds3.c **** {
+  18:Core/Src/lsm6ds3.c ****     uint8_t temp_raw[2];
+  19:Core/Src/lsm6ds3.c ****     int16_t raw;
+  20:Core/Src/lsm6ds3.c **** 
+  21:Core/Src/lsm6ds3.c ****     if (HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_OUT_TEMP_L,I2C_MEMADD_SIZE_8BIT,
+  22:Core/Src/lsm6ds3.c ****         return false; 
+  23:Core/Src/lsm6ds3.c ****     }
+  24:Core/Src/lsm6ds3.c **** 
+  25:Core/Src/lsm6ds3.c ****     raw = (int16_t)(temp_raw[1] << 8 | temp_raw[0]);
+  26:Core/Src/lsm6ds3.c ****     *t = 25.0f + ((float)raw / 16.0f);
+  27:Core/Src/lsm6ds3.c **** 
+  28:Core/Src/lsm6ds3.c ****     return true;
+  29:Core/Src/lsm6ds3.c **** }
+  30:Core/Src/lsm6ds3.c **** 
+  31:Core/Src/lsm6ds3.c **** 
+ARM GAS  /tmp/ccqgYQKh.s 			page 2
+
+
+  32:Core/Src/lsm6ds3.c **** void lsm6ds3_get_accel(float a[3])
+  33:Core/Src/lsm6ds3.c **** {
+  34:Core/Src/lsm6ds3.c ****     a[0] = LSM6DS3_ReadAccel_X();
+  35:Core/Src/lsm6ds3.c ****     a[1] = LSM6DS3_ReadAccel_Y();
+  36:Core/Src/lsm6ds3.c ****     a[2] = LSM6DS3_ReadAccel_Z();
+  37:Core/Src/lsm6ds3.c ****    
+  38:Core/Src/lsm6ds3.c **** }
+  39:Core/Src/lsm6ds3.c **** 
+  40:Core/Src/lsm6ds3.c **** bool lsm6ds3_get_gyro(float g[3])
+  41:Core/Src/lsm6ds3.c **** {
+  42:Core/Src/lsm6ds3.c ****     g[0] = LSM6DS3_ReadGyro_X();
+  43:Core/Src/lsm6ds3.c ****     g[1] = LSM6DS3_ReadGyro_Y();
+  44:Core/Src/lsm6ds3.c ****     g[2] = LSM6DS3_ReadGyro_Z();
+  45:Core/Src/lsm6ds3.c **** 
+  46:Core/Src/lsm6ds3.c **** }
+  47:Core/Src/lsm6ds3.c **** 
+  48:Core/Src/lsm6ds3.c **** 
+  49:Core/Src/lsm6ds3.c **** bool lsm6ds3_init_gyro(void)
+  50:Core/Src/lsm6ds3.c **** {
+  51:Core/Src/lsm6ds3.c ****     uint8_t data = 0;
+  52:Core/Src/lsm6ds3.c ****        /* Configure gyroscope: ODR = 416 Hz, FS = 2000 dps => CTRL2_G = 0x6C */
+  53:Core/Src/lsm6ds3.c ****     uint8_t config_ctrl2_g=0; 
+  54:Core/Src/lsm6ds3.c ****     config_ctrl2_g = 0x6C; 
+  55:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Write(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_WR, LSM6DS3_CTRL_REG2_G, 1, &config_ctrl2_g, 1,
+  56:Core/Src/lsm6ds3.c ****     
+  57:Core/Src/lsm6ds3.c **** 
+  58:Core/Src/lsm6ds3.c ****      HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_CTRL_REG2_G, 1, &data, 1, HAL_MAX_D
+  59:Core/Src/lsm6ds3.c ****     if(data !=0x6C){
+  60:Core/Src/lsm6ds3.c ****         return false;
+  61:Core/Src/lsm6ds3.c ****     }
+  62:Core/Src/lsm6ds3.c ****     // printf("value of crtl_g:%02X\r\n",data);
+  63:Core/Src/lsm6ds3.c ****     return true;
+  64:Core/Src/lsm6ds3.c **** }
+  65:Core/Src/lsm6ds3.c **** 
+  66:Core/Src/lsm6ds3.c **** bool lsm6ds3_init_accel(void)
+  67:Core/Src/lsm6ds3.c **** {
+  68:Core/Src/lsm6ds3.c ****     uint8_t data = 0;
+  69:Core/Src/lsm6ds3.c ****     /*Configure accelerometer: ODR = 416 Hz, FS = ±2 g => CTRL1_XL = 0x60 */
+  70:Core/Src/lsm6ds3.c ****     uint8_t config_ctrl1_accel = 0x60; 
+  71:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Write(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_WR, LSM6DS3_CTRL_REG1_XL, 1, &config_ctrl1_acce
+  72:Core/Src/lsm6ds3.c ****     
+  73:Core/Src/lsm6ds3.c **** 
+  74:Core/Src/lsm6ds3.c ****      HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_CTRL_REG1_XL, 1, &data, 1, HAL_MAX_
+  75:Core/Src/lsm6ds3.c ****     if(data !=0x60){
+  76:Core/Src/lsm6ds3.c ****         return false;
+  77:Core/Src/lsm6ds3.c ****     }
+  78:Core/Src/lsm6ds3.c ****     // printf("value of crtl_accel:%02X\r\n",data);
+  79:Core/Src/lsm6ds3.c **** 
+  80:Core/Src/lsm6ds3.c ****     return true;
+  81:Core/Src/lsm6ds3.c **** }
+  82:Core/Src/lsm6ds3.c **** 
+  83:Core/Src/lsm6ds3.c **** 
+  84:Core/Src/lsm6ds3.c **** bool lsm6ds3_init(void)
+  85:Core/Src/lsm6ds3.c **** {
+  86:Core/Src/lsm6ds3.c ****    uint8_t data=0;
+  87:Core/Src/lsm6ds3.c ****     // Check WHO_AM_I register
+  88:Core/Src/lsm6ds3.c ****   HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_WHO_AM_I, 1, &data, 1, HAL_MAX_DELAY);
+ARM GAS  /tmp/ccqgYQKh.s 			page 3
+
+
+  89:Core/Src/lsm6ds3.c ****   if (data == LSM6DS3_WHO_AM_I_VAL) 
+  90:Core/Src/lsm6ds3.c ****   {
+  91:Core/Src/lsm6ds3.c ****     if(lsm6ds3_init_accel() && lsm6ds3_init_gyro())
+  92:Core/Src/lsm6ds3.c ****     {
+  93:Core/Src/lsm6ds3.c ****     // printf("id:%02X\r\n",data);
+  94:Core/Src/lsm6ds3.c ****       return true;
+  95:Core/Src/lsm6ds3.c ****     }
+  96:Core/Src/lsm6ds3.c ****   }
+  97:Core/Src/lsm6ds3.c ****   return false;
+  98:Core/Src/lsm6ds3.c **** }
+  99:Core/Src/lsm6ds3.c **** 
+ 100:Core/Src/lsm6ds3.c **** void power_down(void)
+ 101:Core/Src/lsm6ds3.c **** {
+ 102:Core/Src/lsm6ds3.c ****   uint8_t power_down = 0x00;
+ 103:Core/Src/lsm6ds3.c ****   // Disable Gyro
+ 104:Core/Src/lsm6ds3.c ****   HAL_I2C_Mem_Write(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_WR, LSM6DS3_CTRL_REG2_G, 1, &power_down, 1, HAL_M
+ 105:Core/Src/lsm6ds3.c **** 
+ 106:Core/Src/lsm6ds3.c **** // Disable Accelerometer
+ 107:Core/Src/lsm6ds3.c ****   HAL_I2C_Mem_Write(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_WR, LSM6DS3_CTRL_REG1_XL, 1, &power_down, 1, HAL_
+ 108:Core/Src/lsm6ds3.c **** 
+ 109:Core/Src/lsm6ds3.c **** 
+ 110:Core/Src/lsm6ds3.c **** }
+ 111:Core/Src/lsm6ds3.c **** 
+ 112:Core/Src/lsm6ds3.c **** 
+ 113:Core/Src/lsm6ds3.c **** 
+ 114:Core/Src/lsm6ds3.c **** /*====================== Accelerometer Value Reading============================*/
+ 115:Core/Src/lsm6ds3.c **** static float LSM6DS3_ReadAccel_X(void) {
+  28              		.loc 1 115 40 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 8
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32 0000 70B5     		push	{r4, r5, r6, lr}
+  33              	.LCFI0:
+  34              		.cfi_def_cfa_offset 16
+  35              		.cfi_offset 4, -16
+  36              		.cfi_offset 5, -12
+  37              		.cfi_offset 6, -8
+  38              		.cfi_offset 14, -4
+  39 0002 86B0     		sub	sp, sp, #24
+  40              	.LCFI1:
+  41              		.cfi_def_cfa_offset 40
+ 116:Core/Src/lsm6ds3.c ****     uint8_t Out_X_XL_L = 0;
+  42              		.loc 1 116 5 view .LVU1
+  43              		.loc 1 116 13 is_stmt 0 view .LVU2
+  44 0004 0023     		movs	r3, #0
+  45 0006 8DF81730 		strb	r3, [sp, #23]
+ 117:Core/Src/lsm6ds3.c ****     uint8_t Out_X_XL_H = 0;
+  46              		.loc 1 117 5 is_stmt 1 view .LVU3
+  47              		.loc 1 117 13 is_stmt 0 view .LVU4
+  48 000a 8DF81630 		strb	r3, [sp, #22]
+ 118:Core/Src/lsm6ds3.c ****     int16_t Raw_X = 0;
+  49              		.loc 1 118 5 is_stmt 1 view .LVU5
+  50              	.LVL0:
+ 119:Core/Src/lsm6ds3.c ****     float Acceleration_X = 0;
+  51              		.loc 1 119 5 view .LVU6
+ 120:Core/Src/lsm6ds3.c **** 
+ 121:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_OUT_X_L_XL, I2C_MEMADD_SIZE_8BIT, &O
+ARM GAS  /tmp/ccqgYQKh.s 			page 4
+
+
+  52              		.loc 1 121 5 view .LVU7
+  53 000e 154D     		ldr	r5, .L3
+  54 0010 4FF0FF36 		mov	r6, #-1
+  55 0014 0296     		str	r6, [sp, #8]
+  56 0016 0124     		movs	r4, #1
+  57 0018 0194     		str	r4, [sp, #4]
+  58 001a 0DF11703 		add	r3, sp, #23
+  59 001e 0093     		str	r3, [sp]
+  60 0020 2346     		mov	r3, r4
+  61 0022 2822     		movs	r2, #40
+  62 0024 D521     		movs	r1, #213
+  63 0026 2846     		mov	r0, r5
+  64 0028 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+  65              	.LVL1:
+ 122:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_OUT_X_H_XL, I2C_MEMADD_SIZE_8BIT, &O
+  66              		.loc 1 122 5 view .LVU8
+  67 002c 0296     		str	r6, [sp, #8]
+  68 002e 0194     		str	r4, [sp, #4]
+  69 0030 0DF11603 		add	r3, sp, #22
+  70 0034 0093     		str	r3, [sp]
+  71 0036 2346     		mov	r3, r4
+  72 0038 2922     		movs	r2, #41
+  73 003a D521     		movs	r1, #213
+  74 003c 2846     		mov	r0, r5
+  75 003e FFF7FEFF 		bl	HAL_I2C_Mem_Read
+  76              	.LVL2:
+ 123:Core/Src/lsm6ds3.c **** 
+ 124:Core/Src/lsm6ds3.c ****     Raw_X = ((Out_X_XL_H << 8) | Out_X_XL_L);
+  77              		.loc 1 124 5 view .LVU9
+  78              		.loc 1 124 26 is_stmt 0 view .LVU10
+  79 0042 9DF81630 		ldrb	r3, [sp, #22]	@ zero_extendqisi2
+  80 0046 1B02     		lsls	r3, r3, #8
+  81              		.loc 1 124 32 view .LVU11
+  82 0048 1BB2     		sxth	r3, r3
+  83 004a 9DF81720 		ldrb	r2, [sp, #23]	@ zero_extendqisi2
+  84              		.loc 1 124 11 view .LVU12
+  85 004e 1343     		orrs	r3, r3, r2
+  86              	.LVL3:
+ 125:Core/Src/lsm6ds3.c ****     Acceleration_X = (float)Raw_X*0.061f;
+  87              		.loc 1 125 5 is_stmt 1 view .LVU13
+  88              		.loc 1 125 22 is_stmt 0 view .LVU14
+  89 0050 07EE903A 		vmov	s15, r3	@ int
+  90 0054 F8EEE77A 		vcvt.f32.s32	s15, s15
+  91              	.LVL4:
+ 126:Core/Src/lsm6ds3.c ****     // Acceleration_X = (float)Raw_X;
+ 127:Core/Src/lsm6ds3.c ****     return (Acceleration_X);
+  92              		.loc 1 127 5 is_stmt 1 view .LVU15
+ 128:Core/Src/lsm6ds3.c **** }
+  93              		.loc 1 128 1 is_stmt 0 view .LVU16
+  94 0058 9FED030A 		vldr.32	s0, .L3+4
+  95 005c 27EE800A 		vmul.f32	s0, s15, s0
+  96              	.LVL5:
+  97              		.loc 1 128 1 view .LVU17
+  98 0060 06B0     		add	sp, sp, #24
+  99              	.LCFI2:
+ 100              		.cfi_def_cfa_offset 16
+ 101              		@ sp needed
+ARM GAS  /tmp/ccqgYQKh.s 			page 5
+
+
+ 102 0062 70BD     		pop	{r4, r5, r6, pc}
+ 103              	.L4:
+ 104              		.align	2
+ 105              	.L3:
+ 106 0064 00000000 		.word	hi2c1
+ 107 0068 23DB793D 		.word	1031396131
+ 108              		.cfi_endproc
+ 109              	.LFE141:
+ 111              		.section	.text.LSM6DS3_ReadAccel_Y,"ax",%progbits
+ 112              		.align	1
+ 113              		.syntax unified
+ 114              		.thumb
+ 115              		.thumb_func
+ 116              		.fpu fpv4-sp-d16
+ 118              	LSM6DS3_ReadAccel_Y:
+ 119              	.LFB142:
+ 129:Core/Src/lsm6ds3.c **** static float LSM6DS3_ReadAccel_Y(void) {
+ 120              		.loc 1 129 40 is_stmt 1 view -0
+ 121              		.cfi_startproc
+ 122              		@ args = 0, pretend = 0, frame = 8
+ 123              		@ frame_needed = 0, uses_anonymous_args = 0
+ 124 0000 70B5     		push	{r4, r5, r6, lr}
+ 125              	.LCFI3:
+ 126              		.cfi_def_cfa_offset 16
+ 127              		.cfi_offset 4, -16
+ 128              		.cfi_offset 5, -12
+ 129              		.cfi_offset 6, -8
+ 130              		.cfi_offset 14, -4
+ 131 0002 86B0     		sub	sp, sp, #24
+ 132              	.LCFI4:
+ 133              		.cfi_def_cfa_offset 40
+ 130:Core/Src/lsm6ds3.c ****     uint8_t Out_Y_XL_L = 0;
+ 134              		.loc 1 130 5 view .LVU19
+ 135              		.loc 1 130 13 is_stmt 0 view .LVU20
+ 136 0004 0023     		movs	r3, #0
+ 137 0006 8DF81730 		strb	r3, [sp, #23]
+ 131:Core/Src/lsm6ds3.c **** 	  uint8_t Out_Y_XL_H = 0;
+ 138              		.loc 1 131 4 is_stmt 1 view .LVU21
+ 139              		.loc 1 131 12 is_stmt 0 view .LVU22
+ 140 000a 8DF81630 		strb	r3, [sp, #22]
+ 132:Core/Src/lsm6ds3.c ****     int16_t Raw_Y = 0;
+ 141              		.loc 1 132 5 is_stmt 1 view .LVU23
+ 142              	.LVL6:
+ 133:Core/Src/lsm6ds3.c ****     float Acceleration_Y = 0;
+ 143              		.loc 1 133 5 view .LVU24
+ 134:Core/Src/lsm6ds3.c **** 
+ 135:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_OUT_Y_L_XL, I2C_MEMADD_SIZE_8BIT, &O
+ 144              		.loc 1 135 5 view .LVU25
+ 145 000e 154D     		ldr	r5, .L7
+ 146 0010 4FF0FF36 		mov	r6, #-1
+ 147 0014 0296     		str	r6, [sp, #8]
+ 148 0016 0124     		movs	r4, #1
+ 149 0018 0194     		str	r4, [sp, #4]
+ 150 001a 0DF11703 		add	r3, sp, #23
+ 151 001e 0093     		str	r3, [sp]
+ 152 0020 2346     		mov	r3, r4
+ 153 0022 2A22     		movs	r2, #42
+ARM GAS  /tmp/ccqgYQKh.s 			page 6
+
+
+ 154 0024 D521     		movs	r1, #213
+ 155 0026 2846     		mov	r0, r5
+ 156 0028 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 157              	.LVL7:
+ 136:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_OUT_Y_H_XL, I2C_MEMADD_SIZE_8BIT, &O
+ 158              		.loc 1 136 5 view .LVU26
+ 159 002c 0296     		str	r6, [sp, #8]
+ 160 002e 0194     		str	r4, [sp, #4]
+ 161 0030 0DF11603 		add	r3, sp, #22
+ 162 0034 0093     		str	r3, [sp]
+ 163 0036 2346     		mov	r3, r4
+ 164 0038 2B22     		movs	r2, #43
+ 165 003a D521     		movs	r1, #213
+ 166 003c 2846     		mov	r0, r5
+ 167 003e FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 168              	.LVL8:
+ 137:Core/Src/lsm6ds3.c **** 
+ 138:Core/Src/lsm6ds3.c ****     Raw_Y = ((Out_Y_XL_H << 8) | Out_Y_XL_L);
+ 169              		.loc 1 138 5 view .LVU27
+ 170              		.loc 1 138 26 is_stmt 0 view .LVU28
+ 171 0042 9DF81630 		ldrb	r3, [sp, #22]	@ zero_extendqisi2
+ 172 0046 1B02     		lsls	r3, r3, #8
+ 173              		.loc 1 138 32 view .LVU29
+ 174 0048 1BB2     		sxth	r3, r3
+ 175 004a 9DF81720 		ldrb	r2, [sp, #23]	@ zero_extendqisi2
+ 176              		.loc 1 138 11 view .LVU30
+ 177 004e 1343     		orrs	r3, r3, r2
+ 178              	.LVL9:
+ 139:Core/Src/lsm6ds3.c ****     Acceleration_Y = (float)Raw_Y*0.061f;
+ 179              		.loc 1 139 5 is_stmt 1 view .LVU31
+ 180              		.loc 1 139 22 is_stmt 0 view .LVU32
+ 181 0050 07EE903A 		vmov	s15, r3	@ int
+ 182 0054 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 183              	.LVL10:
+ 140:Core/Src/lsm6ds3.c ****     return (Acceleration_Y);
+ 184              		.loc 1 140 5 is_stmt 1 view .LVU33
+ 141:Core/Src/lsm6ds3.c **** }
+ 185              		.loc 1 141 1 is_stmt 0 view .LVU34
+ 186 0058 9FED030A 		vldr.32	s0, .L7+4
+ 187 005c 27EE800A 		vmul.f32	s0, s15, s0
+ 188              	.LVL11:
+ 189              		.loc 1 141 1 view .LVU35
+ 190 0060 06B0     		add	sp, sp, #24
+ 191              	.LCFI5:
+ 192              		.cfi_def_cfa_offset 16
+ 193              		@ sp needed
+ 194 0062 70BD     		pop	{r4, r5, r6, pc}
+ 195              	.L8:
+ 196              		.align	2
+ 197              	.L7:
+ 198 0064 00000000 		.word	hi2c1
+ 199 0068 23DB793D 		.word	1031396131
+ 200              		.cfi_endproc
+ 201              	.LFE142:
+ 203              		.section	.text.LSM6DS3_ReadAccel_Z,"ax",%progbits
+ 204              		.align	1
+ 205              		.syntax unified
+ARM GAS  /tmp/ccqgYQKh.s 			page 7
+
+
+ 206              		.thumb
+ 207              		.thumb_func
+ 208              		.fpu fpv4-sp-d16
+ 210              	LSM6DS3_ReadAccel_Z:
+ 211              	.LFB143:
+ 142:Core/Src/lsm6ds3.c **** 
+ 143:Core/Src/lsm6ds3.c **** static float LSM6DS3_ReadAccel_Z(void) {
+ 212              		.loc 1 143 40 is_stmt 1 view -0
+ 213              		.cfi_startproc
+ 214              		@ args = 0, pretend = 0, frame = 8
+ 215              		@ frame_needed = 0, uses_anonymous_args = 0
+ 216 0000 70B5     		push	{r4, r5, r6, lr}
+ 217              	.LCFI6:
+ 218              		.cfi_def_cfa_offset 16
+ 219              		.cfi_offset 4, -16
+ 220              		.cfi_offset 5, -12
+ 221              		.cfi_offset 6, -8
+ 222              		.cfi_offset 14, -4
+ 223 0002 86B0     		sub	sp, sp, #24
+ 224              	.LCFI7:
+ 225              		.cfi_def_cfa_offset 40
+ 144:Core/Src/lsm6ds3.c ****     uint8_t Out_Z_XL_L = 0;
+ 226              		.loc 1 144 5 view .LVU37
+ 227              		.loc 1 144 13 is_stmt 0 view .LVU38
+ 228 0004 0023     		movs	r3, #0
+ 229 0006 8DF81730 		strb	r3, [sp, #23]
+ 145:Core/Src/lsm6ds3.c **** 	  uint8_t Out_Z_XL_H = 0;
+ 230              		.loc 1 145 4 is_stmt 1 view .LVU39
+ 231              		.loc 1 145 12 is_stmt 0 view .LVU40
+ 232 000a 8DF81630 		strb	r3, [sp, #22]
+ 146:Core/Src/lsm6ds3.c ****     int16_t Raw_Z = 0;
+ 233              		.loc 1 146 5 is_stmt 1 view .LVU41
+ 234              	.LVL12:
+ 147:Core/Src/lsm6ds3.c ****     float Acceleration_Z = 0;
+ 235              		.loc 1 147 5 view .LVU42
+ 148:Core/Src/lsm6ds3.c **** 
+ 149:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_OUT_Z_L_XL, I2C_MEMADD_SIZE_8BIT, &O
+ 236              		.loc 1 149 5 view .LVU43
+ 237 000e 154D     		ldr	r5, .L11
+ 238 0010 4FF0FF36 		mov	r6, #-1
+ 239 0014 0296     		str	r6, [sp, #8]
+ 240 0016 0124     		movs	r4, #1
+ 241 0018 0194     		str	r4, [sp, #4]
+ 242 001a 0DF11703 		add	r3, sp, #23
+ 243 001e 0093     		str	r3, [sp]
+ 244 0020 2346     		mov	r3, r4
+ 245 0022 2C22     		movs	r2, #44
+ 246 0024 D521     		movs	r1, #213
+ 247 0026 2846     		mov	r0, r5
+ 248 0028 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 249              	.LVL13:
+ 150:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_OUT_Z_H_XL, I2C_MEMADD_SIZE_8BIT, &O
+ 250              		.loc 1 150 5 view .LVU44
+ 251 002c 0296     		str	r6, [sp, #8]
+ 252 002e 0194     		str	r4, [sp, #4]
+ 253 0030 0DF11603 		add	r3, sp, #22
+ 254 0034 0093     		str	r3, [sp]
+ARM GAS  /tmp/ccqgYQKh.s 			page 8
+
+
+ 255 0036 2346     		mov	r3, r4
+ 256 0038 2D22     		movs	r2, #45
+ 257 003a D521     		movs	r1, #213
+ 258 003c 2846     		mov	r0, r5
+ 259 003e FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 260              	.LVL14:
+ 151:Core/Src/lsm6ds3.c **** 
+ 152:Core/Src/lsm6ds3.c ****     Raw_Z = ((Out_Z_XL_H << 8) | Out_Z_XL_L);
+ 261              		.loc 1 152 5 view .LVU45
+ 262              		.loc 1 152 26 is_stmt 0 view .LVU46
+ 263 0042 9DF81630 		ldrb	r3, [sp, #22]	@ zero_extendqisi2
+ 264 0046 1B02     		lsls	r3, r3, #8
+ 265              		.loc 1 152 32 view .LVU47
+ 266 0048 1BB2     		sxth	r3, r3
+ 267 004a 9DF81720 		ldrb	r2, [sp, #23]	@ zero_extendqisi2
+ 268              		.loc 1 152 11 view .LVU48
+ 269 004e 1343     		orrs	r3, r3, r2
+ 270              	.LVL15:
+ 153:Core/Src/lsm6ds3.c ****     Acceleration_Z = (float)Raw_Z*0.061f;
+ 271              		.loc 1 153 5 is_stmt 1 view .LVU49
+ 272              		.loc 1 153 22 is_stmt 0 view .LVU50
+ 273 0050 07EE903A 		vmov	s15, r3	@ int
+ 274 0054 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 275              	.LVL16:
+ 154:Core/Src/lsm6ds3.c ****     return (Acceleration_Z);
+ 276              		.loc 1 154 5 is_stmt 1 view .LVU51
+ 155:Core/Src/lsm6ds3.c **** }
+ 277              		.loc 1 155 1 is_stmt 0 view .LVU52
+ 278 0058 9FED030A 		vldr.32	s0, .L11+4
+ 279 005c 27EE800A 		vmul.f32	s0, s15, s0
+ 280              	.LVL17:
+ 281              		.loc 1 155 1 view .LVU53
+ 282 0060 06B0     		add	sp, sp, #24
+ 283              	.LCFI8:
+ 284              		.cfi_def_cfa_offset 16
+ 285              		@ sp needed
+ 286 0062 70BD     		pop	{r4, r5, r6, pc}
+ 287              	.L12:
+ 288              		.align	2
+ 289              	.L11:
+ 290 0064 00000000 		.word	hi2c1
+ 291 0068 23DB793D 		.word	1031396131
+ 292              		.cfi_endproc
+ 293              	.LFE143:
+ 295              		.section	.text.LSM6DS3_ReadGyro_X,"ax",%progbits
+ 296              		.align	1
+ 297              		.syntax unified
+ 298              		.thumb
+ 299              		.thumb_func
+ 300              		.fpu fpv4-sp-d16
+ 302              	LSM6DS3_ReadGyro_X:
+ 303              	.LFB144:
+ 156:Core/Src/lsm6ds3.c **** 
+ 157:Core/Src/lsm6ds3.c **** 
+ 158:Core/Src/lsm6ds3.c **** 
+ 159:Core/Src/lsm6ds3.c **** /*====================== Gyroscope Value Reading============================*/
+ 160:Core/Src/lsm6ds3.c **** 
+ARM GAS  /tmp/ccqgYQKh.s 			page 9
+
+
+ 161:Core/Src/lsm6ds3.c **** static float LSM6DS3_ReadGyro_X() {
+ 304              		.loc 1 161 35 is_stmt 1 view -0
+ 305              		.cfi_startproc
+ 306              		@ args = 0, pretend = 0, frame = 8
+ 307              		@ frame_needed = 0, uses_anonymous_args = 0
+ 308 0000 70B5     		push	{r4, r5, r6, lr}
+ 309              	.LCFI9:
+ 310              		.cfi_def_cfa_offset 16
+ 311              		.cfi_offset 4, -16
+ 312              		.cfi_offset 5, -12
+ 313              		.cfi_offset 6, -8
+ 314              		.cfi_offset 14, -4
+ 315 0002 86B0     		sub	sp, sp, #24
+ 316              	.LCFI10:
+ 317              		.cfi_def_cfa_offset 40
+ 162:Core/Src/lsm6ds3.c ****     uint8_t Out_X_G_L = 0;
+ 318              		.loc 1 162 5 view .LVU55
+ 319              		.loc 1 162 13 is_stmt 0 view .LVU56
+ 320 0004 0023     		movs	r3, #0
+ 321 0006 8DF81730 		strb	r3, [sp, #23]
+ 163:Core/Src/lsm6ds3.c **** 	  uint8_t Out_X_G_H = 0;
+ 322              		.loc 1 163 4 is_stmt 1 view .LVU57
+ 323              		.loc 1 163 12 is_stmt 0 view .LVU58
+ 324 000a 8DF81630 		strb	r3, [sp, #22]
+ 164:Core/Src/lsm6ds3.c ****     int16_t Raw_X = 0;
+ 325              		.loc 1 164 5 is_stmt 1 view .LVU59
+ 326              	.LVL18:
+ 165:Core/Src/lsm6ds3.c ****     float Gyro_X = 0;
+ 327              		.loc 1 165 5 view .LVU60
+ 166:Core/Src/lsm6ds3.c **** 
+ 167:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_OUT_X_L_G, I2C_MEMADD_SIZE_8BIT, &Ou
+ 328              		.loc 1 167 5 view .LVU61
+ 329 000e 154D     		ldr	r5, .L15
+ 330 0010 4FF0FF36 		mov	r6, #-1
+ 331 0014 0296     		str	r6, [sp, #8]
+ 332 0016 0124     		movs	r4, #1
+ 333 0018 0194     		str	r4, [sp, #4]
+ 334 001a 0DF11703 		add	r3, sp, #23
+ 335 001e 0093     		str	r3, [sp]
+ 336 0020 2346     		mov	r3, r4
+ 337 0022 2222     		movs	r2, #34
+ 338 0024 D521     		movs	r1, #213
+ 339 0026 2846     		mov	r0, r5
+ 340 0028 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 341              	.LVL19:
+ 168:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_OUT_X_H_G, I2C_MEMADD_SIZE_8BIT, &Ou
+ 342              		.loc 1 168 5 view .LVU62
+ 343 002c 0296     		str	r6, [sp, #8]
+ 344 002e 0194     		str	r4, [sp, #4]
+ 345 0030 0DF11603 		add	r3, sp, #22
+ 346 0034 0093     		str	r3, [sp]
+ 347 0036 2346     		mov	r3, r4
+ 348 0038 2322     		movs	r2, #35
+ 349 003a D521     		movs	r1, #213
+ 350 003c 2846     		mov	r0, r5
+ 351 003e FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 352              	.LVL20:
+ARM GAS  /tmp/ccqgYQKh.s 			page 10
+
+
+ 169:Core/Src/lsm6ds3.c ****     Raw_X = ((Out_X_G_H<<8)| Out_X_G_L);
+ 353              		.loc 1 169 5 view .LVU63
+ 354              		.loc 1 169 24 is_stmt 0 view .LVU64
+ 355 0042 9DF81630 		ldrb	r3, [sp, #22]	@ zero_extendqisi2
+ 356 0046 1B02     		lsls	r3, r3, #8
+ 357              		.loc 1 169 28 view .LVU65
+ 358 0048 1BB2     		sxth	r3, r3
+ 359 004a 9DF81720 		ldrb	r2, [sp, #23]	@ zero_extendqisi2
+ 360              		.loc 1 169 11 view .LVU66
+ 361 004e 1343     		orrs	r3, r3, r2
+ 362              	.LVL21:
+ 170:Core/Src/lsm6ds3.c ****     Gyro_X = (float)Raw_X*0.07f;
+ 363              		.loc 1 170 5 is_stmt 1 view .LVU67
+ 364              		.loc 1 170 14 is_stmt 0 view .LVU68
+ 365 0050 07EE903A 		vmov	s15, r3	@ int
+ 366 0054 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 367              	.LVL22:
+ 171:Core/Src/lsm6ds3.c ****     return (Gyro_X);
+ 368              		.loc 1 171 5 is_stmt 1 view .LVU69
+ 172:Core/Src/lsm6ds3.c **** }
+ 369              		.loc 1 172 1 is_stmt 0 view .LVU70
+ 370 0058 9FED030A 		vldr.32	s0, .L15+4
+ 371 005c 27EE800A 		vmul.f32	s0, s15, s0
+ 372              	.LVL23:
+ 373              		.loc 1 172 1 view .LVU71
+ 374 0060 06B0     		add	sp, sp, #24
+ 375              	.LCFI11:
+ 376              		.cfi_def_cfa_offset 16
+ 377              		@ sp needed
+ 378 0062 70BD     		pop	{r4, r5, r6, pc}
+ 379              	.L16:
+ 380              		.align	2
+ 381              	.L15:
+ 382 0064 00000000 		.word	hi2c1
+ 383 0068 295C8F3D 		.word	1032805417
+ 384              		.cfi_endproc
+ 385              	.LFE144:
+ 387              		.section	.text.LSM6DS3_ReadGyro_Y,"ax",%progbits
+ 388              		.align	1
+ 389              		.syntax unified
+ 390              		.thumb
+ 391              		.thumb_func
+ 392              		.fpu fpv4-sp-d16
+ 394              	LSM6DS3_ReadGyro_Y:
+ 395              	.LFB145:
+ 173:Core/Src/lsm6ds3.c **** static float LSM6DS3_ReadGyro_Y() {
+ 396              		.loc 1 173 35 is_stmt 1 view -0
+ 397              		.cfi_startproc
+ 398              		@ args = 0, pretend = 0, frame = 8
+ 399              		@ frame_needed = 0, uses_anonymous_args = 0
+ 400 0000 70B5     		push	{r4, r5, r6, lr}
+ 401              	.LCFI12:
+ 402              		.cfi_def_cfa_offset 16
+ 403              		.cfi_offset 4, -16
+ 404              		.cfi_offset 5, -12
+ 405              		.cfi_offset 6, -8
+ 406              		.cfi_offset 14, -4
+ARM GAS  /tmp/ccqgYQKh.s 			page 11
+
+
+ 407 0002 86B0     		sub	sp, sp, #24
+ 408              	.LCFI13:
+ 409              		.cfi_def_cfa_offset 40
+ 174:Core/Src/lsm6ds3.c ****     uint8_t Out_Y_G_L = 0;
+ 410              		.loc 1 174 5 view .LVU73
+ 411              		.loc 1 174 13 is_stmt 0 view .LVU74
+ 412 0004 0023     		movs	r3, #0
+ 413 0006 8DF81730 		strb	r3, [sp, #23]
+ 175:Core/Src/lsm6ds3.c **** 	  uint8_t Out_Y_G_H = 0;
+ 414              		.loc 1 175 4 is_stmt 1 view .LVU75
+ 415              		.loc 1 175 12 is_stmt 0 view .LVU76
+ 416 000a 8DF81630 		strb	r3, [sp, #22]
+ 176:Core/Src/lsm6ds3.c ****     int16_t Raw_Y = 0;
+ 417              		.loc 1 176 5 is_stmt 1 view .LVU77
+ 418              	.LVL24:
+ 177:Core/Src/lsm6ds3.c ****     float Gyro_Y = 0;
+ 419              		.loc 1 177 5 view .LVU78
+ 178:Core/Src/lsm6ds3.c **** 
+ 179:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_OUT_Y_L_G, I2C_MEMADD_SIZE_8BIT, &Ou
+ 420              		.loc 1 179 5 view .LVU79
+ 421 000e 174D     		ldr	r5, .L19
+ 422 0010 4FF0FF36 		mov	r6, #-1
+ 423 0014 0296     		str	r6, [sp, #8]
+ 424 0016 0124     		movs	r4, #1
+ 425 0018 0194     		str	r4, [sp, #4]
+ 426 001a 0DF11703 		add	r3, sp, #23
+ 427 001e 0093     		str	r3, [sp]
+ 428 0020 2346     		mov	r3, r4
+ 429 0022 2422     		movs	r2, #36
+ 430 0024 D521     		movs	r1, #213
+ 431 0026 2846     		mov	r0, r5
+ 432 0028 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 433              	.LVL25:
+ 180:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_OUT_Y_H_G, I2C_MEMADD_SIZE_8BIT, &Ou
+ 434              		.loc 1 180 5 view .LVU80
+ 435 002c 0296     		str	r6, [sp, #8]
+ 436 002e 0194     		str	r4, [sp, #4]
+ 437 0030 0DF11603 		add	r3, sp, #22
+ 438 0034 0093     		str	r3, [sp]
+ 439 0036 2346     		mov	r3, r4
+ 440 0038 2522     		movs	r2, #37
+ 441 003a D521     		movs	r1, #213
+ 442 003c 2846     		mov	r0, r5
+ 443 003e FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 444              	.LVL26:
+ 181:Core/Src/lsm6ds3.c ****     Raw_Y = ((Out_Y_G_H<<8)| Out_Y_G_L);
+ 445              		.loc 1 181 5 view .LVU81
+ 446              		.loc 1 181 24 is_stmt 0 view .LVU82
+ 447 0042 9DF81630 		ldrb	r3, [sp, #22]	@ zero_extendqisi2
+ 448 0046 1B02     		lsls	r3, r3, #8
+ 449              		.loc 1 181 28 view .LVU83
+ 450 0048 1BB2     		sxth	r3, r3
+ 451 004a 9DF81720 		ldrb	r2, [sp, #23]	@ zero_extendqisi2
+ 452              		.loc 1 181 11 view .LVU84
+ 453 004e 1343     		orrs	r3, r3, r2
+ 454 0050 07EE903A 		vmov	s15, r3	@ int
+ 455              	.LVL27:
+ARM GAS  /tmp/ccqgYQKh.s 			page 12
+
+
+ 182:Core/Src/lsm6ds3.c ****     Gyro_Y = (float)Raw_Y*0.07f;
+ 456              		.loc 1 182 5 is_stmt 1 view .LVU85
+ 457              		.loc 1 182 14 is_stmt 0 view .LVU86
+ 458 0054 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 459              	.LVL28:
+ 460              		.loc 1 182 12 view .LVU87
+ 461 0058 9FED050A 		vldr.32	s0, .L19+4
+ 462 005c 67EE807A 		vmul.f32	s15, s15, s0
+ 463              	.LVL29:
+ 183:Core/Src/lsm6ds3.c ****     return (Gyro_Y+3);
+ 464              		.loc 1 183 5 is_stmt 1 view .LVU88
+ 184:Core/Src/lsm6ds3.c **** }
+ 465              		.loc 1 184 1 is_stmt 0 view .LVU89
+ 466 0060 B0EE080A 		vmov.f32	s0, #3.0e+0
+ 467 0064 37EE800A 		vadd.f32	s0, s15, s0
+ 468 0068 06B0     		add	sp, sp, #24
+ 469              	.LCFI14:
+ 470              		.cfi_def_cfa_offset 16
+ 471              		@ sp needed
+ 472 006a 70BD     		pop	{r4, r5, r6, pc}
+ 473              	.L20:
+ 474              		.align	2
+ 475              	.L19:
+ 476 006c 00000000 		.word	hi2c1
+ 477 0070 295C8F3D 		.word	1032805417
+ 478              		.cfi_endproc
+ 479              	.LFE145:
+ 481              		.section	.text.LSM6DS3_ReadGyro_Z,"ax",%progbits
+ 482              		.align	1
+ 483              		.syntax unified
+ 484              		.thumb
+ 485              		.thumb_func
+ 486              		.fpu fpv4-sp-d16
+ 488              	LSM6DS3_ReadGyro_Z:
+ 489              	.LFB146:
+ 185:Core/Src/lsm6ds3.c **** static float LSM6DS3_ReadGyro_Z() {
+ 490              		.loc 1 185 35 is_stmt 1 view -0
+ 491              		.cfi_startproc
+ 492              		@ args = 0, pretend = 0, frame = 8
+ 493              		@ frame_needed = 0, uses_anonymous_args = 0
+ 494 0000 70B5     		push	{r4, r5, r6, lr}
+ 495              	.LCFI15:
+ 496              		.cfi_def_cfa_offset 16
+ 497              		.cfi_offset 4, -16
+ 498              		.cfi_offset 5, -12
+ 499              		.cfi_offset 6, -8
+ 500              		.cfi_offset 14, -4
+ 501 0002 86B0     		sub	sp, sp, #24
+ 502              	.LCFI16:
+ 503              		.cfi_def_cfa_offset 40
+ 186:Core/Src/lsm6ds3.c ****     uint8_t Out_Z_G_L = 0;
+ 504              		.loc 1 186 5 view .LVU91
+ 505              		.loc 1 186 13 is_stmt 0 view .LVU92
+ 506 0004 0023     		movs	r3, #0
+ 507 0006 8DF81730 		strb	r3, [sp, #23]
+ 187:Core/Src/lsm6ds3.c **** 	  uint8_t Out_Z_G_H = 0;
+ 508              		.loc 1 187 4 is_stmt 1 view .LVU93
+ARM GAS  /tmp/ccqgYQKh.s 			page 13
+
+
+ 509              		.loc 1 187 12 is_stmt 0 view .LVU94
+ 510 000a 8DF81630 		strb	r3, [sp, #22]
+ 188:Core/Src/lsm6ds3.c ****     int16_t Raw_Z = 0;
+ 511              		.loc 1 188 5 is_stmt 1 view .LVU95
+ 512              	.LVL30:
+ 189:Core/Src/lsm6ds3.c ****     float Gyro_Z = 0;
+ 513              		.loc 1 189 5 view .LVU96
+ 190:Core/Src/lsm6ds3.c **** 
+ 191:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_OUT_Z_L_G, I2C_MEMADD_SIZE_8BIT, &Ou
+ 514              		.loc 1 191 5 view .LVU97
+ 515 000e 174D     		ldr	r5, .L23
+ 516 0010 4FF0FF36 		mov	r6, #-1
+ 517 0014 0296     		str	r6, [sp, #8]
+ 518 0016 0124     		movs	r4, #1
+ 519 0018 0194     		str	r4, [sp, #4]
+ 520 001a 0DF11703 		add	r3, sp, #23
+ 521 001e 0093     		str	r3, [sp]
+ 522 0020 2346     		mov	r3, r4
+ 523 0022 2622     		movs	r2, #38
+ 524 0024 D521     		movs	r1, #213
+ 525 0026 2846     		mov	r0, r5
+ 526 0028 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 527              	.LVL31:
+ 192:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Read(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_RD, LSM6DS3_OUT_Z_H_G, I2C_MEMADD_SIZE_8BIT, &Ou
+ 528              		.loc 1 192 5 view .LVU98
+ 529 002c 0296     		str	r6, [sp, #8]
+ 530 002e 0194     		str	r4, [sp, #4]
+ 531 0030 0DF11603 		add	r3, sp, #22
+ 532 0034 0093     		str	r3, [sp]
+ 533 0036 2346     		mov	r3, r4
+ 534 0038 2722     		movs	r2, #39
+ 535 003a D521     		movs	r1, #213
+ 536 003c 2846     		mov	r0, r5
+ 537 003e FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 538              	.LVL32:
+ 193:Core/Src/lsm6ds3.c ****     Raw_Z = ((Out_Z_G_H<<8)| Out_Z_G_L);
+ 539              		.loc 1 193 5 view .LVU99
+ 540              		.loc 1 193 24 is_stmt 0 view .LVU100
+ 541 0042 9DF81630 		ldrb	r3, [sp, #22]	@ zero_extendqisi2
+ 542 0046 1B02     		lsls	r3, r3, #8
+ 543              		.loc 1 193 28 view .LVU101
+ 544 0048 1BB2     		sxth	r3, r3
+ 545 004a 9DF81720 		ldrb	r2, [sp, #23]	@ zero_extendqisi2
+ 546              		.loc 1 193 11 view .LVU102
+ 547 004e 1343     		orrs	r3, r3, r2
+ 548 0050 07EE903A 		vmov	s15, r3	@ int
+ 549              	.LVL33:
+ 194:Core/Src/lsm6ds3.c ****     Gyro_Z = (float)Raw_Z*0.07f;
+ 550              		.loc 1 194 5 is_stmt 1 view .LVU103
+ 551              		.loc 1 194 14 is_stmt 0 view .LVU104
+ 552 0054 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 553              	.LVL34:
+ 554              		.loc 1 194 12 view .LVU105
+ 555 0058 9FED050A 		vldr.32	s0, .L23+4
+ 556 005c 67EE807A 		vmul.f32	s15, s15, s0
+ 557              	.LVL35:
+ 195:Core/Src/lsm6ds3.c ****     return (Gyro_Z+3);
+ARM GAS  /tmp/ccqgYQKh.s 			page 14
+
+
+ 558              		.loc 1 195 5 is_stmt 1 view .LVU106
+ 196:Core/Src/lsm6ds3.c **** }
+ 559              		.loc 1 196 1 is_stmt 0 view .LVU107
+ 560 0060 B0EE080A 		vmov.f32	s0, #3.0e+0
+ 561 0064 37EE800A 		vadd.f32	s0, s15, s0
+ 562 0068 06B0     		add	sp, sp, #24
+ 563              	.LCFI17:
+ 564              		.cfi_def_cfa_offset 16
+ 565              		@ sp needed
+ 566 006a 70BD     		pop	{r4, r5, r6, pc}
+ 567              	.L24:
+ 568              		.align	2
+ 569              	.L23:
+ 570 006c 00000000 		.word	hi2c1
+ 571 0070 295C8F3D 		.word	1032805417
+ 572              		.cfi_endproc
+ 573              	.LFE146:
+ 575              		.section	.text.lsm6ds3_get_temperature,"ax",%progbits
+ 576              		.align	1
+ 577              		.global	lsm6ds3_get_temperature
+ 578              		.syntax unified
+ 579              		.thumb
+ 580              		.thumb_func
+ 581              		.fpu fpv4-sp-d16
+ 583              	lsm6ds3_get_temperature:
+ 584              	.LVL36:
+ 585              	.LFB134:
+  17:Core/Src/lsm6ds3.c ****     uint8_t temp_raw[2];
+ 586              		.loc 1 17 1 is_stmt 1 view -0
+ 587              		.cfi_startproc
+ 588              		@ args = 0, pretend = 0, frame = 8
+ 589              		@ frame_needed = 0, uses_anonymous_args = 0
+  17:Core/Src/lsm6ds3.c ****     uint8_t temp_raw[2];
+ 590              		.loc 1 17 1 is_stmt 0 view .LVU109
+ 591 0000 10B5     		push	{r4, lr}
+ 592              	.LCFI18:
+ 593              		.cfi_def_cfa_offset 8
+ 594              		.cfi_offset 4, -8
+ 595              		.cfi_offset 14, -4
+ 596 0002 86B0     		sub	sp, sp, #24
+ 597              	.LCFI19:
+ 598              		.cfi_def_cfa_offset 32
+ 599 0004 0446     		mov	r4, r0
+  18:Core/Src/lsm6ds3.c ****     int16_t raw;
+ 600              		.loc 1 18 5 is_stmt 1 view .LVU110
+  19:Core/Src/lsm6ds3.c **** 
+ 601              		.loc 1 19 5 view .LVU111
+  21:Core/Src/lsm6ds3.c ****         return false; 
+ 602              		.loc 1 21 5 view .LVU112
+  21:Core/Src/lsm6ds3.c ****         return false; 
+ 603              		.loc 1 21 9 is_stmt 0 view .LVU113
+ 604 0006 4FF0FF33 		mov	r3, #-1
+ 605 000a 0293     		str	r3, [sp, #8]
+ 606 000c 0223     		movs	r3, #2
+ 607 000e 0193     		str	r3, [sp, #4]
+ 608 0010 05AB     		add	r3, sp, #20
+ 609 0012 0093     		str	r3, [sp]
+ARM GAS  /tmp/ccqgYQKh.s 			page 15
+
+
+ 610 0014 0123     		movs	r3, #1
+ 611 0016 2022     		movs	r2, #32
+ 612 0018 D521     		movs	r1, #213
+ 613 001a 0F48     		ldr	r0, .L29
+ 614              	.LVL37:
+  21:Core/Src/lsm6ds3.c ****         return false; 
+ 615              		.loc 1 21 9 view .LVU114
+ 616 001c FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 617              	.LVL38:
+  21:Core/Src/lsm6ds3.c ****         return false; 
+ 618              		.loc 1 21 8 view .LVU115
+ 619 0020 B8B9     		cbnz	r0, .L27
+  25:Core/Src/lsm6ds3.c ****     *t = 25.0f + ((float)raw / 16.0f);
+ 620              		.loc 1 25 5 is_stmt 1 view .LVU116
+  25:Core/Src/lsm6ds3.c ****     *t = 25.0f + ((float)raw / 16.0f);
+ 621              		.loc 1 25 29 is_stmt 0 view .LVU117
+ 622 0022 9DF81530 		ldrb	r3, [sp, #21]	@ zero_extendqisi2
+  25:Core/Src/lsm6ds3.c ****     *t = 25.0f + ((float)raw / 16.0f);
+ 623              		.loc 1 25 33 view .LVU118
+ 624 0026 1B02     		lsls	r3, r3, #8
+  25:Core/Src/lsm6ds3.c ****     *t = 25.0f + ((float)raw / 16.0f);
+ 625              		.loc 1 25 11 view .LVU119
+ 626 0028 1BB2     		sxth	r3, r3
+  25:Core/Src/lsm6ds3.c ****     *t = 25.0f + ((float)raw / 16.0f);
+ 627              		.loc 1 25 48 view .LVU120
+ 628 002a 9DF81420 		ldrb	r2, [sp, #20]	@ zero_extendqisi2
+  25:Core/Src/lsm6ds3.c ****     *t = 25.0f + ((float)raw / 16.0f);
+ 629              		.loc 1 25 9 view .LVU121
+ 630 002e 1343     		orrs	r3, r3, r2
+ 631 0030 07EE903A 		vmov	s15, r3	@ int
+ 632              	.LVL39:
+  26:Core/Src/lsm6ds3.c **** 
+ 633              		.loc 1 26 5 is_stmt 1 view .LVU122
+  26:Core/Src/lsm6ds3.c **** 
+ 634              		.loc 1 26 19 is_stmt 0 view .LVU123
+ 635 0034 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 636              	.LVL40:
+  26:Core/Src/lsm6ds3.c **** 
+ 637              		.loc 1 26 30 view .LVU124
+ 638 0038 9FED087A 		vldr.32	s14, .L29+4
+ 639 003c 67EE877A 		vmul.f32	s15, s15, s14
+  26:Core/Src/lsm6ds3.c **** 
+ 640              		.loc 1 26 16 view .LVU125
+ 641 0040 B3EE097A 		vmov.f32	s14, #2.5e+1
+ 642 0044 77EE877A 		vadd.f32	s15, s15, s14
+  26:Core/Src/lsm6ds3.c **** 
+ 643              		.loc 1 26 8 view .LVU126
+ 644 0048 C4ED007A 		vstr.32	s15, [r4]
+  28:Core/Src/lsm6ds3.c **** }
+ 645              		.loc 1 28 5 is_stmt 1 view .LVU127
+  28:Core/Src/lsm6ds3.c **** }
+ 646              		.loc 1 28 12 is_stmt 0 view .LVU128
+ 647 004c 0120     		movs	r0, #1
+ 648              	.LVL41:
+ 649              	.L26:
+  29:Core/Src/lsm6ds3.c **** 
+ 650              		.loc 1 29 1 view .LVU129
+ARM GAS  /tmp/ccqgYQKh.s 			page 16
+
+
+ 651 004e 06B0     		add	sp, sp, #24
+ 652              	.LCFI20:
+ 653              		.cfi_remember_state
+ 654              		.cfi_def_cfa_offset 8
+ 655              		@ sp needed
+ 656 0050 10BD     		pop	{r4, pc}
+ 657              	.LVL42:
+ 658              	.L27:
+ 659              	.LCFI21:
+ 660              		.cfi_restore_state
+  22:Core/Src/lsm6ds3.c ****     }
+ 661              		.loc 1 22 16 view .LVU130
+ 662 0052 0020     		movs	r0, #0
+ 663 0054 FBE7     		b	.L26
+ 664              	.L30:
+ 665 0056 00BF     		.align	2
+ 666              	.L29:
+ 667 0058 00000000 		.word	hi2c1
+ 668 005c 0000803D 		.word	1031798784
+ 669              		.cfi_endproc
+ 670              	.LFE134:
+ 672              		.section	.text.lsm6ds3_get_accel,"ax",%progbits
+ 673              		.align	1
+ 674              		.global	lsm6ds3_get_accel
+ 675              		.syntax unified
+ 676              		.thumb
+ 677              		.thumb_func
+ 678              		.fpu fpv4-sp-d16
+ 680              	lsm6ds3_get_accel:
+ 681              	.LVL43:
+ 682              	.LFB135:
+  33:Core/Src/lsm6ds3.c ****     a[0] = LSM6DS3_ReadAccel_X();
+ 683              		.loc 1 33 1 is_stmt 1 view -0
+ 684              		.cfi_startproc
+ 685              		@ args = 0, pretend = 0, frame = 0
+ 686              		@ frame_needed = 0, uses_anonymous_args = 0
+  33:Core/Src/lsm6ds3.c ****     a[0] = LSM6DS3_ReadAccel_X();
+ 687              		.loc 1 33 1 is_stmt 0 view .LVU132
+ 688 0000 10B5     		push	{r4, lr}
+ 689              	.LCFI22:
+ 690              		.cfi_def_cfa_offset 8
+ 691              		.cfi_offset 4, -8
+ 692              		.cfi_offset 14, -4
+ 693 0002 0446     		mov	r4, r0
+  34:Core/Src/lsm6ds3.c ****     a[1] = LSM6DS3_ReadAccel_Y();
+ 694              		.loc 1 34 5 is_stmt 1 view .LVU133
+  34:Core/Src/lsm6ds3.c ****     a[1] = LSM6DS3_ReadAccel_Y();
+ 695              		.loc 1 34 12 is_stmt 0 view .LVU134
+ 696 0004 FFF7FEFF 		bl	LSM6DS3_ReadAccel_X
+ 697              	.LVL44:
+  34:Core/Src/lsm6ds3.c ****     a[1] = LSM6DS3_ReadAccel_Y();
+ 698              		.loc 1 34 10 view .LVU135
+ 699 0008 84ED000A 		vstr.32	s0, [r4]
+  35:Core/Src/lsm6ds3.c ****     a[2] = LSM6DS3_ReadAccel_Z();
+ 700              		.loc 1 35 5 is_stmt 1 view .LVU136
+  35:Core/Src/lsm6ds3.c ****     a[2] = LSM6DS3_ReadAccel_Z();
+ 701              		.loc 1 35 12 is_stmt 0 view .LVU137
+ARM GAS  /tmp/ccqgYQKh.s 			page 17
+
+
+ 702 000c FFF7FEFF 		bl	LSM6DS3_ReadAccel_Y
+ 703              	.LVL45:
+  35:Core/Src/lsm6ds3.c ****     a[2] = LSM6DS3_ReadAccel_Z();
+ 704              		.loc 1 35 10 view .LVU138
+ 705 0010 84ED010A 		vstr.32	s0, [r4, #4]
+  36:Core/Src/lsm6ds3.c ****    
+ 706              		.loc 1 36 5 is_stmt 1 view .LVU139
+  36:Core/Src/lsm6ds3.c ****    
+ 707              		.loc 1 36 12 is_stmt 0 view .LVU140
+ 708 0014 FFF7FEFF 		bl	LSM6DS3_ReadAccel_Z
+ 709              	.LVL46:
+  36:Core/Src/lsm6ds3.c ****    
+ 710              		.loc 1 36 10 view .LVU141
+ 711 0018 84ED020A 		vstr.32	s0, [r4, #8]
+  38:Core/Src/lsm6ds3.c **** 
+ 712              		.loc 1 38 1 view .LVU142
+ 713 001c 10BD     		pop	{r4, pc}
+  38:Core/Src/lsm6ds3.c **** 
+ 714              		.loc 1 38 1 view .LVU143
+ 715              		.cfi_endproc
+ 716              	.LFE135:
+ 718              		.section	.text.lsm6ds3_get_gyro,"ax",%progbits
+ 719              		.align	1
+ 720              		.global	lsm6ds3_get_gyro
+ 721              		.syntax unified
+ 722              		.thumb
+ 723              		.thumb_func
+ 724              		.fpu fpv4-sp-d16
+ 726              	lsm6ds3_get_gyro:
+ 727              	.LVL47:
+ 728              	.LFB136:
+  41:Core/Src/lsm6ds3.c ****     g[0] = LSM6DS3_ReadGyro_X();
+ 729              		.loc 1 41 1 is_stmt 1 view -0
+ 730              		.cfi_startproc
+ 731              		@ args = 0, pretend = 0, frame = 0
+ 732              		@ frame_needed = 0, uses_anonymous_args = 0
+  41:Core/Src/lsm6ds3.c ****     g[0] = LSM6DS3_ReadGyro_X();
+ 733              		.loc 1 41 1 is_stmt 0 view .LVU145
+ 734 0000 10B5     		push	{r4, lr}
+ 735              	.LCFI23:
+ 736              		.cfi_def_cfa_offset 8
+ 737              		.cfi_offset 4, -8
+ 738              		.cfi_offset 14, -4
+ 739 0002 0446     		mov	r4, r0
+  42:Core/Src/lsm6ds3.c ****     g[1] = LSM6DS3_ReadGyro_Y();
+ 740              		.loc 1 42 5 is_stmt 1 view .LVU146
+  42:Core/Src/lsm6ds3.c ****     g[1] = LSM6DS3_ReadGyro_Y();
+ 741              		.loc 1 42 12 is_stmt 0 view .LVU147
+ 742 0004 FFF7FEFF 		bl	LSM6DS3_ReadGyro_X
+ 743              	.LVL48:
+  42:Core/Src/lsm6ds3.c ****     g[1] = LSM6DS3_ReadGyro_Y();
+ 744              		.loc 1 42 10 view .LVU148
+ 745 0008 84ED000A 		vstr.32	s0, [r4]
+  43:Core/Src/lsm6ds3.c ****     g[2] = LSM6DS3_ReadGyro_Z();
+ 746              		.loc 1 43 5 is_stmt 1 view .LVU149
+  43:Core/Src/lsm6ds3.c ****     g[2] = LSM6DS3_ReadGyro_Z();
+ 747              		.loc 1 43 12 is_stmt 0 view .LVU150
+ARM GAS  /tmp/ccqgYQKh.s 			page 18
+
+
+ 748 000c FFF7FEFF 		bl	LSM6DS3_ReadGyro_Y
+ 749              	.LVL49:
+  43:Core/Src/lsm6ds3.c ****     g[2] = LSM6DS3_ReadGyro_Z();
+ 750              		.loc 1 43 10 view .LVU151
+ 751 0010 84ED010A 		vstr.32	s0, [r4, #4]
+  44:Core/Src/lsm6ds3.c **** 
+ 752              		.loc 1 44 5 is_stmt 1 view .LVU152
+  44:Core/Src/lsm6ds3.c **** 
+ 753              		.loc 1 44 12 is_stmt 0 view .LVU153
+ 754 0014 FFF7FEFF 		bl	LSM6DS3_ReadGyro_Z
+ 755              	.LVL50:
+  44:Core/Src/lsm6ds3.c **** 
+ 756              		.loc 1 44 10 view .LVU154
+ 757 0018 84ED020A 		vstr.32	s0, [r4, #8]
+  46:Core/Src/lsm6ds3.c **** 
+ 758              		.loc 1 46 1 view .LVU155
+ 759 001c 10BD     		pop	{r4, pc}
+  46:Core/Src/lsm6ds3.c **** 
+ 760              		.loc 1 46 1 view .LVU156
+ 761              		.cfi_endproc
+ 762              	.LFE136:
+ 764              		.section	.text.lsm6ds3_init_gyro,"ax",%progbits
+ 765              		.align	1
+ 766              		.global	lsm6ds3_init_gyro
+ 767              		.syntax unified
+ 768              		.thumb
+ 769              		.thumb_func
+ 770              		.fpu fpv4-sp-d16
+ 772              	lsm6ds3_init_gyro:
+ 773              	.LFB137:
+  50:Core/Src/lsm6ds3.c ****     uint8_t data = 0;
+ 774              		.loc 1 50 1 is_stmt 1 view -0
+ 775              		.cfi_startproc
+ 776              		@ args = 0, pretend = 0, frame = 8
+ 777              		@ frame_needed = 0, uses_anonymous_args = 0
+ 778 0000 70B5     		push	{r4, r5, r6, lr}
+ 779              	.LCFI24:
+ 780              		.cfi_def_cfa_offset 16
+ 781              		.cfi_offset 4, -16
+ 782              		.cfi_offset 5, -12
+ 783              		.cfi_offset 6, -8
+ 784              		.cfi_offset 14, -4
+ 785 0002 86B0     		sub	sp, sp, #24
+ 786              	.LCFI25:
+ 787              		.cfi_def_cfa_offset 40
+  51:Core/Src/lsm6ds3.c ****        /* Configure gyroscope: ODR = 416 Hz, FS = 2000 dps => CTRL2_G = 0x6C */
+ 788              		.loc 1 51 5 view .LVU158
+  51:Core/Src/lsm6ds3.c ****        /* Configure gyroscope: ODR = 416 Hz, FS = 2000 dps => CTRL2_G = 0x6C */
+ 789              		.loc 1 51 13 is_stmt 0 view .LVU159
+ 790 0004 0023     		movs	r3, #0
+ 791 0006 8DF81730 		strb	r3, [sp, #23]
+  53:Core/Src/lsm6ds3.c ****     config_ctrl2_g = 0x6C; 
+ 792              		.loc 1 53 5 is_stmt 1 view .LVU160
+  53:Core/Src/lsm6ds3.c ****     config_ctrl2_g = 0x6C; 
+ 793              		.loc 1 53 13 is_stmt 0 view .LVU161
+ 794 000a 8DF81630 		strb	r3, [sp, #22]
+  54:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Write(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_WR, LSM6DS3_CTRL_REG2_G, 1, &config_ctrl2_g, 1,
+ARM GAS  /tmp/ccqgYQKh.s 			page 19
+
+
+ 795              		.loc 1 54 5 is_stmt 1 view .LVU162
+  54:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Write(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_WR, LSM6DS3_CTRL_REG2_G, 1, &config_ctrl2_g, 1,
+ 796              		.loc 1 54 20 is_stmt 0 view .LVU163
+ 797 000e 6C23     		movs	r3, #108
+ 798 0010 8DF81630 		strb	r3, [sp, #22]
+  55:Core/Src/lsm6ds3.c ****     
+ 799              		.loc 1 55 5 is_stmt 1 view .LVU164
+ 800 0014 114D     		ldr	r5, .L39
+ 801 0016 4FF0FF36 		mov	r6, #-1
+ 802 001a 0296     		str	r6, [sp, #8]
+ 803 001c 0124     		movs	r4, #1
+ 804 001e 0194     		str	r4, [sp, #4]
+ 805 0020 0DF11603 		add	r3, sp, #22
+ 806 0024 0093     		str	r3, [sp]
+ 807 0026 2346     		mov	r3, r4
+ 808 0028 1122     		movs	r2, #17
+ 809 002a D421     		movs	r1, #212
+ 810 002c 2846     		mov	r0, r5
+ 811 002e FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 812              	.LVL51:
+  58:Core/Src/lsm6ds3.c ****     if(data !=0x6C){
+ 813              		.loc 1 58 6 view .LVU165
+ 814 0032 0296     		str	r6, [sp, #8]
+ 815 0034 0194     		str	r4, [sp, #4]
+ 816 0036 0DF11703 		add	r3, sp, #23
+ 817 003a 0093     		str	r3, [sp]
+ 818 003c 2346     		mov	r3, r4
+ 819 003e 1122     		movs	r2, #17
+ 820 0040 D521     		movs	r1, #213
+ 821 0042 2846     		mov	r0, r5
+ 822 0044 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 823              	.LVL52:
+  59:Core/Src/lsm6ds3.c ****         return false;
+ 824              		.loc 1 59 5 view .LVU166
+  59:Core/Src/lsm6ds3.c ****         return false;
+ 825              		.loc 1 59 13 is_stmt 0 view .LVU167
+ 826 0048 9DF81730 		ldrb	r3, [sp, #23]	@ zero_extendqisi2
+  59:Core/Src/lsm6ds3.c ****         return false;
+ 827              		.loc 1 59 7 view .LVU168
+ 828 004c 6C2B     		cmp	r3, #108
+ 829 004e 02D1     		bne	.L37
+  63:Core/Src/lsm6ds3.c **** }
+ 830              		.loc 1 63 12 view .LVU169
+ 831 0050 2046     		mov	r0, r4
+ 832              	.L36:
+  64:Core/Src/lsm6ds3.c **** 
+ 833              		.loc 1 64 1 view .LVU170
+ 834 0052 06B0     		add	sp, sp, #24
+ 835              	.LCFI26:
+ 836              		.cfi_remember_state
+ 837              		.cfi_def_cfa_offset 16
+ 838              		@ sp needed
+ 839 0054 70BD     		pop	{r4, r5, r6, pc}
+ 840              	.L37:
+ 841              	.LCFI27:
+ 842              		.cfi_restore_state
+  60:Core/Src/lsm6ds3.c ****     }
+ARM GAS  /tmp/ccqgYQKh.s 			page 20
+
+
+ 843              		.loc 1 60 16 view .LVU171
+ 844 0056 0020     		movs	r0, #0
+ 845 0058 FBE7     		b	.L36
+ 846              	.L40:
+ 847 005a 00BF     		.align	2
+ 848              	.L39:
+ 849 005c 00000000 		.word	hi2c1
+ 850              		.cfi_endproc
+ 851              	.LFE137:
+ 853              		.section	.text.lsm6ds3_init_accel,"ax",%progbits
+ 854              		.align	1
+ 855              		.global	lsm6ds3_init_accel
+ 856              		.syntax unified
+ 857              		.thumb
+ 858              		.thumb_func
+ 859              		.fpu fpv4-sp-d16
+ 861              	lsm6ds3_init_accel:
+ 862              	.LFB138:
+  67:Core/Src/lsm6ds3.c ****     uint8_t data = 0;
+ 863              		.loc 1 67 1 is_stmt 1 view -0
+ 864              		.cfi_startproc
+ 865              		@ args = 0, pretend = 0, frame = 8
+ 866              		@ frame_needed = 0, uses_anonymous_args = 0
+ 867 0000 70B5     		push	{r4, r5, r6, lr}
+ 868              	.LCFI28:
+ 869              		.cfi_def_cfa_offset 16
+ 870              		.cfi_offset 4, -16
+ 871              		.cfi_offset 5, -12
+ 872              		.cfi_offset 6, -8
+ 873              		.cfi_offset 14, -4
+ 874 0002 86B0     		sub	sp, sp, #24
+ 875              	.LCFI29:
+ 876              		.cfi_def_cfa_offset 40
+  68:Core/Src/lsm6ds3.c ****     /*Configure accelerometer: ODR = 416 Hz, FS = ±2 g => CTRL1_XL = 0x60 */
+ 877              		.loc 1 68 5 view .LVU173
+  68:Core/Src/lsm6ds3.c ****     /*Configure accelerometer: ODR = 416 Hz, FS = ±2 g => CTRL1_XL = 0x60 */
+ 878              		.loc 1 68 13 is_stmt 0 view .LVU174
+ 879 0004 0023     		movs	r3, #0
+ 880 0006 8DF81730 		strb	r3, [sp, #23]
+  70:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Write(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_WR, LSM6DS3_CTRL_REG1_XL, 1, &config_ctrl1_acce
+ 881              		.loc 1 70 5 is_stmt 1 view .LVU175
+  70:Core/Src/lsm6ds3.c ****     HAL_I2C_Mem_Write(&hi2c1, LSM6DS3_I2C_SLAVE_ADD_WR, LSM6DS3_CTRL_REG1_XL, 1, &config_ctrl1_acce
+ 882              		.loc 1 70 13 is_stmt 0 view .LVU176
+ 883 000a 6023     		movs	r3, #96
+ 884 000c 8DF81630 		strb	r3, [sp, #22]
+  71:Core/Src/lsm6ds3.c ****     
+ 885              		.loc 1 71 5 is_stmt 1 view .LVU177
+ 886 0010 114D     		ldr	r5, .L45
+ 887 0012 4FF0FF36 		mov	r6, #-1
+ 888 0016 0296     		str	r6, [sp, #8]
+ 889 0018 0124     		movs	r4, #1
+ 890 001a 0194     		str	r4, [sp, #4]
+ 891 001c 0DF11603 		add	r3, sp, #22
+ 892 0020 0093     		str	r3, [sp]
+ 893 0022 2346     		mov	r3, r4
+ 894 0024 1022     		movs	r2, #16
+ 895 0026 D421     		movs	r1, #212
+ARM GAS  /tmp/ccqgYQKh.s 			page 21
+
+
+ 896 0028 2846     		mov	r0, r5
+ 897 002a FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 898              	.LVL53:
+  74:Core/Src/lsm6ds3.c ****     if(data !=0x60){
+ 899              		.loc 1 74 6 view .LVU178
+ 900 002e 0296     		str	r6, [sp, #8]
+ 901 0030 0194     		str	r4, [sp, #4]
+ 902 0032 0DF11703 		add	r3, sp, #23
+ 903 0036 0093     		str	r3, [sp]
+ 904 0038 2346     		mov	r3, r4
+ 905 003a 1022     		movs	r2, #16
+ 906 003c D521     		movs	r1, #213
+ 907 003e 2846     		mov	r0, r5
+ 908 0040 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 909              	.LVL54:
+  75:Core/Src/lsm6ds3.c ****         return false;
+ 910              		.loc 1 75 5 view .LVU179
+  75:Core/Src/lsm6ds3.c ****         return false;
+ 911              		.loc 1 75 13 is_stmt 0 view .LVU180
+ 912 0044 9DF81730 		ldrb	r3, [sp, #23]	@ zero_extendqisi2
+  75:Core/Src/lsm6ds3.c ****         return false;
+ 913              		.loc 1 75 7 view .LVU181
+ 914 0048 602B     		cmp	r3, #96
+ 915 004a 02D1     		bne	.L43
+  80:Core/Src/lsm6ds3.c **** }
+ 916              		.loc 1 80 12 view .LVU182
+ 917 004c 2046     		mov	r0, r4
+ 918              	.L42:
+  81:Core/Src/lsm6ds3.c **** 
+ 919              		.loc 1 81 1 view .LVU183
+ 920 004e 06B0     		add	sp, sp, #24
+ 921              	.LCFI30:
+ 922              		.cfi_remember_state
+ 923              		.cfi_def_cfa_offset 16
+ 924              		@ sp needed
+ 925 0050 70BD     		pop	{r4, r5, r6, pc}
+ 926              	.L43:
+ 927              	.LCFI31:
+ 928              		.cfi_restore_state
+  76:Core/Src/lsm6ds3.c ****     }
+ 929              		.loc 1 76 16 view .LVU184
+ 930 0052 0020     		movs	r0, #0
+ 931 0054 FBE7     		b	.L42
+ 932              	.L46:
+ 933 0056 00BF     		.align	2
+ 934              	.L45:
+ 935 0058 00000000 		.word	hi2c1
+ 936              		.cfi_endproc
+ 937              	.LFE138:
+ 939              		.section	.text.lsm6ds3_init,"ax",%progbits
+ 940              		.align	1
+ 941              		.global	lsm6ds3_init
+ 942              		.syntax unified
+ 943              		.thumb
+ 944              		.thumb_func
+ 945              		.fpu fpv4-sp-d16
+ 947              	lsm6ds3_init:
+ARM GAS  /tmp/ccqgYQKh.s 			page 22
+
+
+ 948              	.LFB139:
+  85:Core/Src/lsm6ds3.c ****    uint8_t data=0;
+ 949              		.loc 1 85 1 is_stmt 1 view -0
+ 950              		.cfi_startproc
+ 951              		@ args = 0, pretend = 0, frame = 8
+ 952              		@ frame_needed = 0, uses_anonymous_args = 0
+ 953 0000 00B5     		push	{lr}
+ 954              	.LCFI32:
+ 955              		.cfi_def_cfa_offset 4
+ 956              		.cfi_offset 14, -4
+ 957 0002 87B0     		sub	sp, sp, #28
+ 958              	.LCFI33:
+ 959              		.cfi_def_cfa_offset 32
+  86:Core/Src/lsm6ds3.c ****     // Check WHO_AM_I register
+ 960              		.loc 1 86 4 view .LVU186
+  86:Core/Src/lsm6ds3.c ****     // Check WHO_AM_I register
+ 961              		.loc 1 86 12 is_stmt 0 view .LVU187
+ 962 0004 0023     		movs	r3, #0
+ 963 0006 8DF81730 		strb	r3, [sp, #23]
+  88:Core/Src/lsm6ds3.c ****   if (data == LSM6DS3_WHO_AM_I_VAL) 
+ 964              		.loc 1 88 3 is_stmt 1 view .LVU188
+ 965 000a 4FF0FF33 		mov	r3, #-1
+ 966 000e 0293     		str	r3, [sp, #8]
+ 967 0010 0123     		movs	r3, #1
+ 968 0012 0193     		str	r3, [sp, #4]
+ 969 0014 0DF11702 		add	r2, sp, #23
+ 970 0018 0092     		str	r2, [sp]
+ 971 001a 0F22     		movs	r2, #15
+ 972 001c D521     		movs	r1, #213
+ 973 001e 0948     		ldr	r0, .L52
+ 974 0020 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 975              	.LVL55:
+  89:Core/Src/lsm6ds3.c ****   {
+ 976              		.loc 1 89 3 view .LVU189
+  89:Core/Src/lsm6ds3.c ****   {
+ 977              		.loc 1 89 12 is_stmt 0 view .LVU190
+ 978 0024 9DF81730 		ldrb	r3, [sp, #23]	@ zero_extendqisi2
+  89:Core/Src/lsm6ds3.c ****   {
+ 979              		.loc 1 89 6 view .LVU191
+ 980 0028 692B     		cmp	r3, #105
+ 981 002a 03D0     		beq	.L51
+  97:Core/Src/lsm6ds3.c **** }
+ 982              		.loc 1 97 10 view .LVU192
+ 983 002c 0020     		movs	r0, #0
+ 984              	.L48:
+  98:Core/Src/lsm6ds3.c **** 
+ 985              		.loc 1 98 1 view .LVU193
+ 986 002e 07B0     		add	sp, sp, #28
+ 987              	.LCFI34:
+ 988              		.cfi_remember_state
+ 989              		.cfi_def_cfa_offset 4
+ 990              		@ sp needed
+ 991 0030 5DF804FB 		ldr	pc, [sp], #4
+ 992              	.L51:
+ 993              	.LCFI35:
+ 994              		.cfi_restore_state
+  91:Core/Src/lsm6ds3.c ****     {
+ARM GAS  /tmp/ccqgYQKh.s 			page 23
+
+
+ 995              		.loc 1 91 5 is_stmt 1 view .LVU194
+  91:Core/Src/lsm6ds3.c ****     {
+ 996              		.loc 1 91 8 is_stmt 0 view .LVU195
+ 997 0034 FFF7FEFF 		bl	lsm6ds3_init_accel
+ 998              	.LVL56:
+  91:Core/Src/lsm6ds3.c ****     {
+ 999              		.loc 1 91 7 view .LVU196
+ 1000 0038 0028     		cmp	r0, #0
+ 1001 003a F8D0     		beq	.L48
+  91:Core/Src/lsm6ds3.c ****     {
+ 1002              		.loc 1 91 32 discriminator 1 view .LVU197
+ 1003 003c FFF7FEFF 		bl	lsm6ds3_init_gyro
+ 1004              	.LVL57:
+ 1005 0040 F5E7     		b	.L48
+ 1006              	.L53:
+ 1007 0042 00BF     		.align	2
+ 1008              	.L52:
+ 1009 0044 00000000 		.word	hi2c1
+ 1010              		.cfi_endproc
+ 1011              	.LFE139:
+ 1013              		.section	.text.power_down,"ax",%progbits
+ 1014              		.align	1
+ 1015              		.global	power_down
+ 1016              		.syntax unified
+ 1017              		.thumb
+ 1018              		.thumb_func
+ 1019              		.fpu fpv4-sp-d16
+ 1021              	power_down:
+ 1022              	.LFB140:
+ 101:Core/Src/lsm6ds3.c ****   uint8_t power_down = 0x00;
+ 1023              		.loc 1 101 1 is_stmt 1 view -0
+ 1024              		.cfi_startproc
+ 1025              		@ args = 0, pretend = 0, frame = 8
+ 1026              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1027 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 1028              	.LCFI36:
+ 1029              		.cfi_def_cfa_offset 20
+ 1030              		.cfi_offset 4, -20
+ 1031              		.cfi_offset 5, -16
+ 1032              		.cfi_offset 6, -12
+ 1033              		.cfi_offset 7, -8
+ 1034              		.cfi_offset 14, -4
+ 1035 0002 87B0     		sub	sp, sp, #28
+ 1036              	.LCFI37:
+ 1037              		.cfi_def_cfa_offset 48
+ 102:Core/Src/lsm6ds3.c ****   // Disable Gyro
+ 1038              		.loc 1 102 3 view .LVU199
+ 102:Core/Src/lsm6ds3.c ****   // Disable Gyro
+ 1039              		.loc 1 102 11 is_stmt 0 view .LVU200
+ 1040 0004 0023     		movs	r3, #0
+ 1041 0006 8DF81730 		strb	r3, [sp, #23]
+ 104:Core/Src/lsm6ds3.c **** 
+ 1042              		.loc 1 104 3 is_stmt 1 view .LVU201
+ 1043 000a 0D4D     		ldr	r5, .L56
+ 1044 000c 4FF0FF37 		mov	r7, #-1
+ 1045 0010 0297     		str	r7, [sp, #8]
+ 1046 0012 0124     		movs	r4, #1
+ARM GAS  /tmp/ccqgYQKh.s 			page 24
+
+
+ 1047 0014 0194     		str	r4, [sp, #4]
+ 1048 0016 0DF11706 		add	r6, sp, #23
+ 1049 001a 0096     		str	r6, [sp]
+ 1050 001c 2346     		mov	r3, r4
+ 1051 001e 1122     		movs	r2, #17
+ 1052 0020 D421     		movs	r1, #212
+ 1053 0022 2846     		mov	r0, r5
+ 1054 0024 FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 1055              	.LVL58:
+ 107:Core/Src/lsm6ds3.c **** 
+ 1056              		.loc 1 107 3 view .LVU202
+ 1057 0028 0297     		str	r7, [sp, #8]
+ 1058 002a 0194     		str	r4, [sp, #4]
+ 1059 002c 0096     		str	r6, [sp]
+ 1060 002e 2346     		mov	r3, r4
+ 1061 0030 1022     		movs	r2, #16
+ 1062 0032 D421     		movs	r1, #212
+ 1063 0034 2846     		mov	r0, r5
+ 1064 0036 FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 1065              	.LVL59:
+ 110:Core/Src/lsm6ds3.c **** 
+ 1066              		.loc 1 110 1 is_stmt 0 view .LVU203
+ 1067 003a 07B0     		add	sp, sp, #28
+ 1068              	.LCFI38:
+ 1069              		.cfi_def_cfa_offset 20
+ 1070              		@ sp needed
+ 1071 003c F0BD     		pop	{r4, r5, r6, r7, pc}
+ 1072              	.L57:
+ 1073 003e 00BF     		.align	2
+ 1074              	.L56:
+ 1075 0040 00000000 		.word	hi2c1
+ 1076              		.cfi_endproc
+ 1077              	.LFE140:
+ 1079              		.text
+ 1080              	.Letext0:
+ 1081              		.file 2 "/usr/lib/gcc/arm-none-eabi/10.3.1/include/stdint.h"
+ 1082              		.file 3 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 1083              		.file 4 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 1084              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 1085              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
+ARM GAS  /tmp/ccqgYQKh.s 			page 25
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 lsm6ds3.c
+     /tmp/ccqgYQKh.s:18     .text.LSM6DS3_ReadAccel_X:0000000000000000 $t
+     /tmp/ccqgYQKh.s:25     .text.LSM6DS3_ReadAccel_X:0000000000000000 LSM6DS3_ReadAccel_X
+     /tmp/ccqgYQKh.s:106    .text.LSM6DS3_ReadAccel_X:0000000000000064 $d
+     /tmp/ccqgYQKh.s:112    .text.LSM6DS3_ReadAccel_Y:0000000000000000 $t
+     /tmp/ccqgYQKh.s:118    .text.LSM6DS3_ReadAccel_Y:0000000000000000 LSM6DS3_ReadAccel_Y
+     /tmp/ccqgYQKh.s:198    .text.LSM6DS3_ReadAccel_Y:0000000000000064 $d
+     /tmp/ccqgYQKh.s:204    .text.LSM6DS3_ReadAccel_Z:0000000000000000 $t
+     /tmp/ccqgYQKh.s:210    .text.LSM6DS3_ReadAccel_Z:0000000000000000 LSM6DS3_ReadAccel_Z
+     /tmp/ccqgYQKh.s:290    .text.LSM6DS3_ReadAccel_Z:0000000000000064 $d
+     /tmp/ccqgYQKh.s:296    .text.LSM6DS3_ReadGyro_X:0000000000000000 $t
+     /tmp/ccqgYQKh.s:302    .text.LSM6DS3_ReadGyro_X:0000000000000000 LSM6DS3_ReadGyro_X
+     /tmp/ccqgYQKh.s:382    .text.LSM6DS3_ReadGyro_X:0000000000000064 $d
+     /tmp/ccqgYQKh.s:388    .text.LSM6DS3_ReadGyro_Y:0000000000000000 $t
+     /tmp/ccqgYQKh.s:394    .text.LSM6DS3_ReadGyro_Y:0000000000000000 LSM6DS3_ReadGyro_Y
+     /tmp/ccqgYQKh.s:476    .text.LSM6DS3_ReadGyro_Y:000000000000006c $d
+     /tmp/ccqgYQKh.s:482    .text.LSM6DS3_ReadGyro_Z:0000000000000000 $t
+     /tmp/ccqgYQKh.s:488    .text.LSM6DS3_ReadGyro_Z:0000000000000000 LSM6DS3_ReadGyro_Z
+     /tmp/ccqgYQKh.s:570    .text.LSM6DS3_ReadGyro_Z:000000000000006c $d
+     /tmp/ccqgYQKh.s:576    .text.lsm6ds3_get_temperature:0000000000000000 $t
+     /tmp/ccqgYQKh.s:583    .text.lsm6ds3_get_temperature:0000000000000000 lsm6ds3_get_temperature
+     /tmp/ccqgYQKh.s:667    .text.lsm6ds3_get_temperature:0000000000000058 $d
+     /tmp/ccqgYQKh.s:673    .text.lsm6ds3_get_accel:0000000000000000 $t
+     /tmp/ccqgYQKh.s:680    .text.lsm6ds3_get_accel:0000000000000000 lsm6ds3_get_accel
+     /tmp/ccqgYQKh.s:719    .text.lsm6ds3_get_gyro:0000000000000000 $t
+     /tmp/ccqgYQKh.s:726    .text.lsm6ds3_get_gyro:0000000000000000 lsm6ds3_get_gyro
+     /tmp/ccqgYQKh.s:765    .text.lsm6ds3_init_gyro:0000000000000000 $t
+     /tmp/ccqgYQKh.s:772    .text.lsm6ds3_init_gyro:0000000000000000 lsm6ds3_init_gyro
+     /tmp/ccqgYQKh.s:849    .text.lsm6ds3_init_gyro:000000000000005c $d
+     /tmp/ccqgYQKh.s:854    .text.lsm6ds3_init_accel:0000000000000000 $t
+     /tmp/ccqgYQKh.s:861    .text.lsm6ds3_init_accel:0000000000000000 lsm6ds3_init_accel
+     /tmp/ccqgYQKh.s:935    .text.lsm6ds3_init_accel:0000000000000058 $d
+     /tmp/ccqgYQKh.s:940    .text.lsm6ds3_init:0000000000000000 $t
+     /tmp/ccqgYQKh.s:947    .text.lsm6ds3_init:0000000000000000 lsm6ds3_init
+     /tmp/ccqgYQKh.s:1009   .text.lsm6ds3_init:0000000000000044 $d
+     /tmp/ccqgYQKh.s:1014   .text.power_down:0000000000000000 $t
+     /tmp/ccqgYQKh.s:1021   .text.power_down:0000000000000000 power_down
+     /tmp/ccqgYQKh.s:1075   .text.power_down:0000000000000040 $d
+
+UNDEFINED SYMBOLS
+HAL_I2C_Mem_Read
+hi2c1
+HAL_I2C_Mem_Write
